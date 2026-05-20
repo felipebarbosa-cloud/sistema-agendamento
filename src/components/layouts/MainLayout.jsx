@@ -7,10 +7,11 @@ import ReservationForm from "@/components/ReservationForm";
 import ReservationList from "@/components/ReservationList";
 import AdminDashboard from "@/components/admin/AdminDashboard.jsx";
 import { Toaster } from "@/components/ui/toaster";
-import { rooms } from "@/lib/data";
+import { supabase } from "@/lib/supabase";
 
 const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
   const [selectedRoom, setSelectedRoom] = useState(null);
+  const [rooms, setRooms] = useState([]);
   const [isReservationFormOpen, setIsReservationFormOpen] = useState(false);
   const [filteredRooms, setFilteredRooms] = useState(rooms);
   const [filters, setFilters] = useState({
@@ -18,6 +19,25 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
     capacity: "",
     search: ""
   });
+
+  React.useEffect(() => {
+
+  async function carregarSalas() {
+
+    const { data, error } = await supabase
+      .from("rooms")
+      .select("*");
+
+    if (!error && data) {
+      setRooms(data);
+      setFilteredRooms(data);
+    }
+
+  }
+
+  carregarSalas();
+
+}, []);
 
   React.useEffect(() => {
     let result = [...rooms];
@@ -31,8 +51,8 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
       const searchLower = filters.search.toLowerCase();
       result = result.filter(
         room => 
-          room.name.toLowerCase().includes(searchLower) || 
-          room.location.toLowerCase().includes(searchLower)
+          (room.name || room.nome).toLowerCase().includes(searchLower) || 
+          (room.location || "").toLowerCase().includes(searchLower)
       );
     }
     setFilteredRooms(result);
@@ -72,7 +92,7 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
   const renderContent = () => {
     switch(activeTab) {
       case "rooms":
-        if (currentUser.role === 'admin') {
+        if (currentUser.tipo === 'admin') {
             setActiveTab("admin");
             return null;
         }
@@ -113,7 +133,7 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
           </motion.div>
         );
       case "reservations":
-        if (currentUser.role === 'admin') {
+        if (currentUser.tipo === 'admin') {
             setActiveTab("admin");
             return null;
         }
@@ -129,7 +149,7 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
           </motion.div>
         );
       case "admin":
-        if (currentUser.role === "admin") {
+        if (currentUser.tipo === "admin") {
           return (
             <motion.div
               key="admin"
@@ -155,7 +175,7 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
         <Header 
           activeTab={activeTab} 
           setActiveTab={setActiveTab} 
-          isAdmin={currentUser.role === "admin"} 
+          isAdmin={currentUser.tipo === "admin"} 
           onLogout={onLogout}
           currentUser={currentUser}
         />
@@ -168,7 +188,7 @@ const MainLayout = ({ currentUser, activeTab, setActiveTab, onLogout }) => {
           <span>Sistema de Reserva de Salas © {new Date().getFullYear()}</span>
         </footer>
       </div>
-      {selectedRoom && isReservationFormOpen && currentUser.role !== 'admin' && (
+      {selectedRoom && isReservationFormOpen && currentUser.tipo !== 'admin' && (
         <ReservationForm 
           room={selectedRoom} 
           isOpen={isReservationFormOpen} 

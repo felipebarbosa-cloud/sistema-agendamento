@@ -3,7 +3,9 @@ import { supabase } from '../lib/supabase'
 export async function cadastrarUsuario({
   nome,
   email,
-  senha
+  senha,
+  cargo,
+  departamento
 }) {
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -14,15 +16,20 @@ export async function cadastrarUsuario({
     throw error
   }
 
-  if (data.user) {
-    await supabase.from('profiles').insert({
-      id: data.user.id,
-      nome,
-      email,
-      tipo: 'professor',
-      aprovado: false
-    })
-  }
+ if (data.user) {
+
+  await supabase.from('profiles').insert({
+    id: data.user.id,
+    nome,
+    email,
+    cargo,
+    departamento,
+    tipo: 'professor',
+    aprovado: false,
+    status: 'pendente'
+  })
+
+}
 
   return data
 }

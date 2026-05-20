@@ -4,8 +4,8 @@ import { Users, Calendar as CalendarIconLucide } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UserManagementTab from '@/components/admin/UserManagementTab';
 import ReservationManagementTab from '@/components/admin/ReservationManagementTab';
-import { getUsers, approveUser, rejectUser, USER_STATUS_PENDING, USER_STATUS_APPROVED } from '@/lib/auth';
 import { getReservationsByDate, hasReservationsOnDate, getUpcomingReservations, updateReservation, cancelReservation, saveReservation, checkRoomAvailability } from '@/lib/data';
+import { supabase } from "@/lib/supabase";
 
 const AdminDashboard = ({ currentUser }) => {
   const [activeAdminTab, setActiveAdminTab] = useState("reservations");
@@ -16,10 +16,33 @@ const AdminDashboard = ({ currentUser }) => {
   const [upcomingReservationsList, setUpcomingReservationsList] = useState([]);
   const [selectedDateForCalendar, setSelectedDateForCalendar] = useState(new Date());
 
-  const loadUsers = useCallback(() => {
-    setPendingUsers(getUsers(USER_STATUS_PENDING));
-    setApprovedUsersList(getUsers(USER_STATUS_APPROVED).filter(u => u.role !== 'admin'));
-  }, []);
+  const loadUsers = useCallback(async () => {
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*");
+
+  if (!error && data) {
+
+    setPendingUsers(
+      data.filter(
+        user =>
+          user.status === "pendente" &&
+          user.tipo !== "admin"
+      )
+    );
+
+    setApprovedUsersList(
+      data.filter(
+        user =>
+          user.status === "ativo" &&
+          user.tipo !== "admin"
+      )
+    );
+
+  }
+
+}, []);
 
   const loadReservations = useCallback(() => {
     setReservationsForSelectedDate(getReservationsByDate(selectedDateForCalendar));
@@ -42,8 +65,25 @@ const AdminDashboard = ({ currentUser }) => {
     }
   };
   
-  const onApproveUser = (userId) => handleUserAction(approveUser, userId, "Usuário Aprovado", "Erro ao aprovar usuário");
-  const onRejectUser = (userId) => handleUserAction(rejectUser, userId, "Usuário Rejeitado", "Erro ao rejeitar usuário");
+  const onApproveUser = async (userId) => {
+
+  await supabase
+    .from("profiles")
+    .update({ status: "ativo" })
+    .eq("id", userId);
+
+  loadUsers();
+};
+
+const onRejectUser = async (userId) => {
+
+  await supabase
+    .from("profiles")
+    .delete()
+    .eq("id", userId);
+
+  loadUsers();
+};
 
   const onDateSelect = (date) => {
     if (date) {

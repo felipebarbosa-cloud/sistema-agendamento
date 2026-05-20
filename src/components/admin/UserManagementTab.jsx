@@ -33,9 +33,10 @@ const UserManagementTab = ({ pendingUsers, approvedUsers, onApproveUser, onRejec
               {pendingUsers.map(user => (
                 <li key={user.id} className="p-3 border rounded-md flex justify-between items-center">
                   <div>
-                    <p className="font-semibold">{user.name} ({user.username})</p>
+                    <p className="font-semibold">{user.nome}</p>
                     <p className="text-sm text-muted-foreground">{user.email}</p>
-                    <p className="text-sm text-muted-foreground">Cargo: {user.roleTitle || 'N/A'} | Depto: {user.department || 'N/A'}</p>
+                    <p className="text-sm text-muted-foreground"> Cargo: {user.cargo || 'N/A'}</p>
+                  <p className="text-sm text-muted-foreground"> Departamento: {user.departamento || 'N/A'}</p>
                   </div>
                   <div className="flex space-x-2">
                     <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-50" onClick={() => handleApprove(user.id)}>
@@ -66,9 +67,14 @@ const UserManagementTab = ({ pendingUsers, approvedUsers, onApproveUser, onRejec
             <ul className="space-y-3 max-h-96 overflow-y-auto">
               {approvedUsers.map(user => (
                 <li key={user.id} className="p-3 border rounded-md">
-                  <p className="font-semibold">{user.name} ({user.username})</p>
+                  <p className="font-semibold">{user.nome}</p>
                   <p className="text-sm text-muted-foreground">{user.email}</p>
-                  <p className="text-sm text-muted-foreground">Cargo: {user.roleTitle || 'N/A'} | Depto: {user.department || 'N/A'}</p>
+                  <p className="text-sm text-muted-foreground"> Cargo: {user.cargo || 'N/A'}</p>
+                  <p className="text-sm text-muted-foreground"> Departamento: {user.departamento || 'N/A'}</p>
+
+<p className="text-sm text-muted-foreground">
+  Tipo: {user.tipo || 'N/A'}
+</p>
                 </li>
               ))}
             </ul>

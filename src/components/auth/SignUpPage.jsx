@@ -50,6 +50,8 @@ const SignUpPage = ({ onSignUpSuccess, onBackToLogin }) => {
       nome: formData.fullName,
       email: formData.email,
       senha: formData.password,
+      cargo: formData.roleTitle,
+      departamento: formData.department,
     });
 
     toast({
